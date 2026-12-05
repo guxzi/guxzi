@@ -1,47 +1,49 @@
 <div align="center">
 
-<img src="./dist/banner.svg" width="100%" alt="Gustavo Zimmermann · Ciência da Computação na UNIFAL-MG · front-end, interfaces e game dev. Noite em Exandria com as duas luas, um mini Essek e um mini Caleb flutuando">
+<img src="./dist/banner.svg" width="100%" alt="Gustavo Zimmermann · Ciência da Computação na UNIFAL-MG. Ao lado do nome, mini Essek, mini Caleb com o Frumpkin no ombro, mini Jester e uma gatinha escaminha num círculo arcano, sob as duas luas de Exandria">
 
-<a href="mailto:gustavozimmermannow@gmail.com"><img src="https://img.shields.io/badge/Email-gustavozimmermannow%40gmail.com-b794ff?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"></a>
-<a href="https://github.com/guxzi"><img src="https://img.shields.io/badge/GitHub-guxzi-2f8f84?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+<a href="mailto:gustavozimmermannow@gmail.com"><img src="https://img.shields.io/badge/Email-gustavozimmermannow%40gmail.com-cfae6e?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"></a>
+<a href="https://github.com/guxzi"><img src="https://img.shields.io/badge/GitHub-guxzi-43327f?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
 
 </div>
 
 ## Sobre mim
 
-Estudo Ciência da Computação na Universidade Federal de Alfenas (UNIFAL-MG). Meu foco é unir tecnologia e criatividade: interfaces bem cuidadas no front-end e jogos com identidade visual forte.
+Oi! Me chamo Gustavo e estudo Ciência da Computação na UNIFAL-MG, em Alfenas. Gosto de trabalhar onde código e criatividade se encontram: interfaces bem acabadas no front-end e jogos com cara própria.
 
-Fora do código: Critical Role toda semana (Mighty Nein no coração, com Essek, Caleb e Jester de favoritos), leitura e RPG de mesa, jogando, mestrando ou criando sistemas.
+Longe do editor, quase sempre estou em alguma mesa de RPG, jogando, mestrando ou inventando um sistema novo. Quinta-feira é dia de Critical Role, e o Mighty Nein tem um lugar especial aqui (Caleb, Essek e Jester são os favoritos, sem discussão). Também gosto de ler, de Baldur's Gate 3 e de gatos, principalmente da minha, uma escaminha que aparece nas artes desta página.
 
-<img src="./dist/mochila.svg" width="100%" alt="Bolsa de componentes: as linguagens mais usadas viram poções, os números do GitHub viram recursos e conquistas desbloqueáveis, com uma mini Jester acenando com o pirulito">
+<img src="./dist/mochila.svg" width="100%" alt="Bolsa de componentes: as linguagens que mais uso viram poções, os números do GitHub viram recursos e conquistas, com uma mini Jester acenando com o pirulito">
 
-## Em desenvolvimento
+## The Guardian Nymph
 
-### The Guardian Nymph · Unity 6 · C#
+**Unity 6 · C# · em desenvolvimento**
 
-Jogo de simulação e defesa de vilarejo inspirado no modo de construção de *ActRaiser*, ambientado na mitologia grega. Projeto em equipe da disciplina de Computação Gráfica.
+É o jogo que estou fazendo em equipe na disciplina de Computação Gráfica: simulação e defesa de vilarejo, inspirado no modo de construção de *ActRaiser* e ambientado na mitologia grega.
 
-<a href="https://guxzi.github.io/the-guardian-nymph-site/"><img src="https://img.shields.io/badge/Site_do_jogo-guxzi.github.io-e8c46e?style=for-the-badge&logo=githubpages&logoColor=white" alt="Site do jogo"></a>
+<a href="https://guxzi.github.io/the-guardian-nymph-site/"><img src="https://img.shields.io/badge/Site_do_jogo-guxzi.github.io-cfae6e?style=for-the-badge&logo=githubpages&logoColor=white" alt="Site do jogo"></a>
 <a href="https://github.com/guxzi/the-guardian-nymph-site/releases/latest/download/TheGuardianNymph.exe"><img src="./assets/baixar-windows.svg" alt="Baixar para Windows"></a>
 
-- Uma ninfa guardiã voa pelo vilarejo, atira nas criaturas e orienta a construção, enquanto os aldeões trabalham e rezam para gerar fé
-- Seis deusas (Ártemis, Afrodite, Atena, Héstia, Hera e Nike), cada uma com uma magia desenhada com o mouse e reconhecimento de formas feito do zero
-- Templos das deusas oferecem bênçãos que mudam a partida, no estilo de *Hades*
-- Ondas de grifos, Górgonas, Minotauros e Centauros saem de quatro covis; para vencer, é preciso destruir todos
-- Tutorial em cenas, ruas de pedra com aldeões que passeiam, grade de construção e colisões
-- Modelos e animações feitos no Blender pelo grupo, com exportação automatizada para o Unity
+- Você joga como uma ninfa guardiã que voa pelo vilarejo, atira nas criaturas e decide onde construir. Enquanto isso, os aldeões trabalham e rezam, e essas orações viram fé.
+- São seis deusas (Ártemis, Afrodite, Atena, Héstia, Hera e Nike), e cada uma tem uma magia que você desenha com o mouse. O reconhecimento dos desenhos foi escrito do zero.
+- Os templos das deusas dão bênçãos que mudam o rumo da partida, no estilo de *Hades*.
+- Grifos, Górgonas, Minotauros e Centauros chegam em ondas, saindo de quatro covis. Só dá para vencer destruindo todos eles.
+- Tem tutorial em cenas, ruas de pedra com aldeões passeando, grade de construção e colisões.
+- O grupo fez os modelos e as animações no Blender, com exportação automática para o Unity.
 
-<sub>O código fica privado durante o desenvolvimento; o jogo já pode ser baixado no site, num único .exe.</sub>
+<sub>O código fica privado enquanto o jogo está em desenvolvimento, mas você já pode baixar pelo site. É um .exe só.</sub>
 
 ## Projetos
 
 | Projeto | Sobre |
 | --- | --- |
-| **[DMAegis](https://github.com/guxzi/dmaegis)** | Escudo do mestre digital, em português, para D&D 5e (2024) e Daggerheart: caderno da campanha, preparo de sessão pelo método Lazy DM, escudo ao vivo com as regras do sistema da mesa, galeria de imagens ligadas aos NPCs e locais e uma janela de projeção para os jogadores. .NET 10, Dapper, MySQL e React. |
-| **Dungeons and Newbies** | Projeto Integrador do ensino médio, refeito do zero em 2026: guia interativo de D&D para iniciantes, com rolador de dados, simulador de testes, quizzes com ranking e mural do Mestre. Node.js, Express e MySQL. |
-| **AgroPay** | Sistema criado para a feira de ciências do IF que automatiza o pagamento de trabalhadores rurais, com cálculos e relatórios. |
+| **[DMAegis](https://github.com/guxzi/dmaegis)** | Um escudo do mestre digital, em português, para D&D 5e (2024) e Daggerheart. Tem caderno de campanha, preparo de sessão pelo método Lazy DM, escudo ao vivo com as regras do sistema da mesa, galeria de imagens ligada aos NPCs e locais e uma janela de projeção para os jogadores. Feito com .NET 10, Dapper, MySQL e React. |
+| **Dungeons and Newbies** | Meu Projeto Integrador do ensino médio, que refiz do zero em 2026. É um guia interativo de D&D para quem está começando, com rolador de dados, simulador de testes, quizzes com ranking e um mural do Mestre. Node.js, Express e MySQL. |
+| **AgroPay** | Fiz para a feira de ciências do IF: um sistema que automatiza o pagamento de trabalhadores rurais, cuidando dos cálculos e dos relatórios. |
 
 ## Tecnologias
+
+O que mais uso hoje, do navegador ao Unity:
 
 <img src="https://skillicons.dev/icons?i=html,css,js,python,cpp,java,cs,dart,php,nodejs,express,mysql,unity,git,github,vscode&perline=16" alt="HTML, CSS, JavaScript, Python, C++, Java, C#, Dart, PHP, Node.js, Express, MySQL, Unity, Git, GitHub, VS Code">
 
@@ -51,4 +53,4 @@ Jogo de simulação e defesa de vilarejo inspirado no modo de construção de *A
 
 ---
 
-<img src="./dist/jornada.svg" width="100%" alt="Mini Caleb e mini Essek flutuam sobre o gráfico de contribuições rumo ao Beacon, e cada dia de código acende com uma faísca de magia">
+<img src="./dist/jornada.svg" width="100%" alt="Mini Caleb e mini Essek voam sobre o gráfico de contribuições rumo ao Beacon, onde a gatinha escaminha espera sentada. Cada dia com código acende com uma faísca de magia">

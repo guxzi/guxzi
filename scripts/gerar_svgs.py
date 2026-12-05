@@ -1,8 +1,12 @@
-"""Gera as artes animadas do README do perfil (tema: Critical Role · Mighty Nein).
+"""Gera as artes animadas do README do perfil (Critical Role · Mighty Nein, RPG e gatinhos).
 
-- dist/banner.svg   noite em Exandria: as duas luas, Rosohna ao fundo, mini Essek e mini Caleb flutuando
+- dist/banner.svg   nome e frases à esquerda; à direita, Essek, Caleb (com o Frumpkin), Jester
+                    e a minha gata escaminha num círculo arcano, sob as duas luas de Exandria
 - dist/mochila.svg  bolsa de componentes: linguagens viram poções, números viram recursos e conquistas (com a Jester)
-- dist/jornada.svg  mini Caleb e mini Essek atravessam o gráfico de contribuições rumo ao Beacon
+- dist/jornada.svg  Caleb e Essek atravessam o gráfico de contribuições rumo ao Beacon, onde a gata espera
+
+Toda animação parte de um estado final visível: renderizadores que não rodam CSS
+mostram a arte completa em vez de elementos vazios.
 
 Só usa a biblioteca padrão do Python. Roda todo dia pelo GitHub Actions
 (.github/workflows/atualizar-svgs.yml). Para rodar local:
@@ -20,12 +24,14 @@ USUARIO = os.environ.get("GITHUB_USER", "guxzi")
 NOME = "Gustavo Zimmermann"
 SAIDA = Path(__file__).resolve().parent.parent / "dist"
 
-# Paleta: noite em Rosohna, luz de dunamancia e fogo do Caleb
-FUNDO_1, FUNDO_2 = "#140f2a", "#0a1726"
-BORDA = "#2c2752"
-TEXTO, TEXTO_2 = "#f1eefb", "#a8a2c9"
-LAVANDA, ROXO, TEAL = "#b794ff", "#7c4dff", "#7fe3d2"
-FOGO, OURO, ROSA, AZUL = "#ff8a3d", "#ffd27a", "#ff7ac8", "#5aa9ff"
+# Paleta: tinta da noite, ouro envelhecido de ficha de personagem e a luz da dunamancia
+FUNDO_1, FUNDO_2 = "#12111f", "#0c1424"
+CARTAO = "#171628"
+BORDA = "#2a2944"
+TEXTO, TEXTO_2 = "#f4f0e6", "#a7a3bb"
+LAVANDA, ROXO, TEAL = "#b9a0ff", "#7c4dff", "#7fd6c8"
+FOGO, OURO, ROSA, AZUL = "#ff9a52", "#ffd27a", "#ff86c8", "#5aa9ff"
+DOURADO = "#cfae6e"  # ornamentos e títulos
 FONTE = "'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif"
 SERIFA = "Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif"
 MONO = "Consolas, 'SFMono-Regular', 'DejaVu Sans Mono', monospace"
@@ -136,20 +142,44 @@ ESTILO_CHIBI = [
 ]
 
 
+def ornamento(x, y, larg=46, cor=DOURADO, op=.7):
+    """Filete com losango no meio, como divisória de livro de regras."""
+    return (f'<g opacity="{op}"><path d="M{x - larg} {y} H{x - 7} M{x + 7} {y} H{x + larg}" stroke="{cor}" stroke-width="1"/>'
+            f'<path d="M{x} {y - 4.2} L{x + 4.2} {y} L{x} {y + 4.2} L{x - 4.2} {y} Z" fill="none" stroke="{cor}" stroke-width="1.1"/>'
+            f'<circle cx="{x}" cy="{y}" r="1.3" fill="{cor}"/>'
+            f'<circle cx="{x - larg - 3}" cy="{y}" r="1.1" fill="{cor}"/><circle cx="{x + larg + 3}" cy="{y}" r="1.1" fill="{cor}"/></g>')
+
+
 def moldura(w, h, conteudo, estilo=""):
     chibi = "\n  ".join(ESTILO_CHIBI)
+    cantos = "".join(
+        f'<path d="M{x} {y + 14 * sy} V{y} H{x + 14 * sx}" fill="none" stroke="{DOURADO}" stroke-opacity=".55" stroke-width="1.2"/>'
+        f'<rect x="{x + 3 * sx - 1.6}" y="{y + 3 * sy - 1.6}" width="3.2" height="3.2" fill="{DOURADO}" fill-opacity=".6" '
+        f'transform="rotate(45 {x + 3 * sx} {y + 3 * sy})"/>'
+        for x, y, sx, sy in [(12, 12, 1, 1), (w - 12, 12, -1, 1), (12, h - 12, 1, -1), (w - 12, h - 12, -1, -1)]
+    )
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">
 <defs>
   <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="{FUNDO_1}"/><stop offset="1" stop-color="{FUNDO_2}"/>
   </linearGradient>
+  <radialGradient id="vinheta" cx=".78" cy=".2" r=".7"><stop offset="0" stop-color="{ROXO}" stop-opacity=".16"/><stop offset="1" stop-color="{ROXO}" stop-opacity="0"/></radialGradient>
   <linearGradient id="arcano" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="{FOGO}"/><stop offset=".45" stop-color="{LAVANDA}"/><stop offset="1" stop-color="{TEAL}"/>
   </linearGradient>
-  <radialGradient id="brilhoLavanda"><stop offset="0" stop-color="{LAVANDA}" stop-opacity=".55"/><stop offset="1" stop-color="{LAVANDA}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="filete" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="{DOURADO}" stop-opacity="0"/><stop offset=".5" stop-color="{DOURADO}"/><stop offset="1" stop-color="{DOURADO}" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="brilhoLavanda"><stop offset="0" stop-color="{LAVANDA}" stop-opacity=".5"/><stop offset="1" stop-color="{LAVANDA}" stop-opacity="0"/></radialGradient>
   <radialGradient id="brilhoFogo"><stop offset="0" stop-color="{FOGO}" stop-opacity=".6"/><stop offset="1" stop-color="{FOGO}" stop-opacity="0"/></radialGradient>
   <radialGradient id="brilhoRosa"><stop offset="0" stop-color="{ROSA}" stop-opacity=".5"/><stop offset="1" stop-color="{ROSA}" stop-opacity="0"/></radialGradient>
-  <radialGradient id="brilhoTeal"><stop offset="0" stop-color="{TEAL}" stop-opacity=".5"/><stop offset="1" stop-color="{TEAL}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="brilhoTeal"><stop offset="0" stop-color="{TEAL}" stop-opacity=".45"/><stop offset="1" stop-color="{TEAL}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="brilhoOuro"><stop offset="0" stop-color="{OURO}" stop-opacity=".35"/><stop offset="1" stop-color="{OURO}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rubor"><stop offset="0" stop-color="#ff8fb0" stop-opacity=".75"/><stop offset="1" stop-color="#ff8fb0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="irisCaleb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3263"/><stop offset="1" stop-color="#7cc0ff"/></linearGradient>
+  <linearGradient id="irisEssek" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1d7a"/><stop offset="1" stop-color="#cfa8ff"/></linearGradient>
+  <linearGradient id="irisJester" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1c72"/><stop offset="1" stop-color="#ea92ff"/></linearGradient>
+  <linearGradient id="irisGata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset="1" stop-color="#f6d35a"/></linearGradient>
 </defs>
 <style>
   text {{ font-family: {FONTE}; }}
@@ -159,7 +189,10 @@ def moldura(w, h, conteudo, estilo=""):
   {chibi}
   {estilo}
 </style>
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="url(#fundo)" stroke="{BORDA}" stroke-width="2"/>
+<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="16" fill="url(#fundo)" stroke="{BORDA}" stroke-width="1.5"/>
+<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="16" fill="url(#vinheta)"/>
+<rect x="8" y="8" width="{w - 16}" height="{h - 16}" rx="11" fill="none" stroke="{DOURADO}" stroke-opacity=".16" stroke-width="1"/>
+{cantos}
 {conteudo}
 </svg>
 """
@@ -203,160 +236,251 @@ def balanca(cx, cy, ang, dur, atraso=0.0):
 
 
 # ------------------------------------------------------------------ mini personagens
-# Desenhados em coordenadas locais: centro da cabeça em (0, 0), uns 150px de altura.
+# Desenhados em coordenadas locais: centro da cabeça em (0, 0). Proporção chibi:
+# a cabeça (uns 55px) é maior que o corpo (uns 40px). Todo traço usa a cor de
+# contorno do próprio personagem, com cantos arredondados.
 
-def olhos_e_rosto(cor_olho, brilho="#ffffff", rubor="#ff9ecb", rubor_op=.45):
-    return (f'<ellipse cx="-15" cy="11" rx="4.2" ry="2.2" fill="{rubor}" opacity="{rubor_op}"/>'
-            f'<ellipse cx="15" cy="11" rx="4.2" ry="2.2" fill="{rubor}" opacity="{rubor_op}"/>'
-            f'<g class="olho"><ellipse cx="-9" cy="5.5" rx="3.2" ry="3.9" fill="{cor_olho}"/>'
-            f'<circle cx="-8" cy="4" r="1.2" fill="{brilho}"/></g>'
-            f'<g class="olho"><ellipse cx="9" cy="5.5" rx="3.2" ry="3.9" fill="{cor_olho}"/>'
-            f'<circle cx="10" cy="4" r="1.2" fill="{brilho}"/></g>')
+def _n(v):
+    """Número curto para o SVG (sem -0.0 nem casas sobrando)."""
+    s = f"{v:.1f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
 
 
-def mini_essek():
-    """Essek Thelyss: pele azul-acinzentada, cabelo branco, gola de pelo, capa roxa e o relógio da dunamancia."""
-    pele, pele_s = "#8790c2", "#6c74a8"
-    cabelo, cabelo_s = "#f0f1fb", "#c3c7e2"
-    capa, capa_s = "#3a2d72", "#231a48"
-    marcas = "".join(
-        f'<line x1="0" y1="-37" x2="0" y2="{-41 if i % 3 else -44}" stroke="{LAVANDA}" stroke-width="{1.4 if i % 3 else 2.2}" '
-        f'transform="rotate({i * 30} 0 0)"/>'
-        for i in range(12)
-    )
-    relogio = f"""<g transform="translate(0,10)">
-  <circle r="58" fill="url(#brilhoLavanda)" class="pulsa"/>
-  <circle r="46" fill="none" stroke="{LAVANDA}" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2 5">{gira(0, 0, 40, -1)}</circle>
-  <circle r="41" fill="{ROXO}" fill-opacity=".10" stroke="{LAVANDA}" stroke-opacity=".75" stroke-width="1.6"/>
-  <circle r="33" fill="none" stroke="{LAVANDA}" stroke-opacity=".35" stroke-width="1"/>
-  <g stroke-linecap="round">{marcas}</g>
-  <g><line x1="0" y1="0" x2="0" y2="-30" stroke="{LAVANDA}" stroke-width="2" stroke-linecap="round"/><circle cy="-24" r="2.6" fill="none" stroke="{LAVANDA}" stroke-width="1.4"/>{gira(0, 0, 9)}</g>
-  <g><line x1="0" y1="0" x2="0" y2="-20" stroke="#e7dcff" stroke-width="2.6" stroke-linecap="round"/>{gira(0, 0, 60)}</g>
-  <circle r="3.2" fill="#e7dcff"/>
+def traco(cor, largura=1.6):
+    return f'stroke="{cor}" stroke-width="{largura}" stroke-linejoin="round" stroke-linecap="round"'
+
+
+def olho(cx, cy, grad, linha, lado, rx=5.6, ry=7.0):
+    """Olho grande de anime: íris em degradê, pupila, dois brilhos e cílio de cima."""
+    k = lado
+    return (f'<g class="olho">'
+            f'<ellipse cx="{_n(cx)}" cy="{_n(cy)}" rx="{rx}" ry="{ry}" fill="url(#{grad})" {traco(linha, 1.1)}/>'
+            f'<ellipse cx="{_n(cx)}" cy="{_n(cy + ry * .2)}" rx="{_n(rx * .5)}" ry="{_n(ry * .52)}" fill="{linha}" opacity=".8"/>'
+            f'<circle cx="{_n(cx + rx * .36)}" cy="{_n(cy - ry * .38)}" r="{_n(rx * .42)}" fill="#fff"/>'
+            f'<circle cx="{_n(cx - rx * .38)}" cy="{_n(cy + ry * .45)}" r="{_n(rx * .2)}" fill="#fff" opacity=".9"/>'
+            f'<path d="M{_n(cx - rx - 1)} {_n(cy - ry * .5)} Q{_n(cx)} {_n(cy - ry * 1.4)} {_n(cx + rx + 1)} {_n(cy - ry * .5)}" '
+            f'fill="none" {traco(linha, 2.3)}/>'
+            f'<path d="M{_n(cx + (rx + .6) * k)} {_n(cy - ry * .56)} l{_n(2.2 * k)} -1.8" fill="none" {traco(linha, 1.7)}/>'
+            f'</g>')
+
+
+def bochechas(dx=14.5, cy=10.0, rx=5.6, ry=3.2):
+    return (f'<ellipse cx="{-dx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#rubor)"/>'
+            f'<ellipse cx="{dx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#rubor)"/>')
+
+
+def frumpkin():
+    """Frumpkin, o gato feérico do Caleb: laranja, listrado e de olhinhos fechados."""
+    lar, lis, lin, cre = "#f3a95e", "#cc7434", "#7a3f18", "#fff1df"
+    L = traco(lin, 1.4)
+    return f"""<g>
+  <g>{balanca(7, 13, 14, 2.4)}
+    <path d="M7 13 C18 16 21 5 15 0" fill="none" {traco(lin, 5.6)}/>
+    <path d="M7 13 C18 16 21 5 15 0" fill="none" {traco(lar, 3.2)}/>
+  </g>
+  <ellipse cx="2" cy="10" rx="10.5" ry="7.5" fill="{lar}" {L}/>
+  <path d="M-1 4 q1 3 0 6 M3 3.6 q1 3 0 6.4 M7 4.4 q1 3 0 5.6" fill="none" stroke="{lis}" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="-3" cy="16.6" rx="3" ry="2.1" fill="{cre}" {L}/><ellipse cx="4" cy="16.8" rx="3" ry="2.1" fill="{cre}" {L}/>
+  <path d="M-9.5 -2 L-10.5 -13 L-2.6 -7.4 Z" fill="{lar}" {L}/><path d="M9.5 -2 L10.5 -13 L2.6 -7.4 Z" fill="{lar}" {L}/>
+  <path d="M-8.4 -4.6 L-9 -10 L-5.4 -7.4 Z M8.4 -4.6 L9 -10 L5.4 -7.4 Z" fill="#ff9fb4"/>
+  <ellipse cx="0" cy="0" rx="10.5" ry="8.6" fill="{lar}" {L}/>
+  <path d="M-3 -8.2 l.7 3 M0 -8.6 v3.2 M3 -8.2 l-.7 3" fill="none" stroke="{lis}" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="0" cy="3.6" rx="4.8" ry="3.3" fill="{cre}"/>
+  <path d="M-6.6 0.4 q2.1 -2.4 4.2 0 M2.4 0.4 q2.1 -2.4 4.2 0" fill="none" {traco(lin, 1.4)}/>
+  <path d="M-1.1 2.4 h2.2 l-1.1 1.2 Z" fill="#ff8fa8"/>
+  <path d="M-1.8 4.6 q.9 1 1.8 0 q.9 1 1.8 0" fill="none" {traco(lin, .9)}/>
+  <ellipse cx="-6.4" cy="3.6" rx="2.4" ry="1.4" fill="url(#rubor)"/><ellipse cx="6.4" cy="3.6" rx="2.4" ry="1.4" fill="url(#rubor)"/>
 </g>"""
-    gola = "".join(f'<circle cx="{x}" cy="{y + 1.6}" r="{r}" fill="#d6d2ea"/>' for x, y, r in
-                   [(-25, 19, 7), (-18, 25, 8.5), (-8, 28.5, 8.5), (0, 29.5, 8.5), (8, 28.5, 8.5), (18, 25, 8.5), (25, 19, 7)])
-    gola += "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f7f5fe"/>' for x, y, r in
-                    [(-25, 19, 7), (-18, 25, 8.5), (-8, 28.5, 8.5), (0, 29.5, 8.5), (8, 28.5, 8.5), (18, 25, 8.5), (25, 19, 7)])
-    return f"""{relogio}
-<g class="capa"><path d="M-22 20 C-48 44 -44 88 -16 106 Q0 99 16 106 C44 88 48 44 22 20 Z" fill="{capa_s}"/></g>
-<path d="M-15 26 C-18 50 -20 72 -16 88 Q0 94 16 88 C20 72 18 50 15 26 Z" fill="{capa}"/>
-<path d="M0 32 V90" stroke="{LAVANDA}" stroke-opacity=".5" stroke-width="1.4"/>
-<path d="M-15 30 Q-18 42 -8 48 L-4 44 Q-11 38 -9 28 Z" fill="{capa}" stroke="{capa_s}" stroke-width="1"/>
-<path d="M15 30 Q18 42 8 48 L4 44 Q11 38 9 28 Z" fill="{capa}" stroke="{capa_s}" stroke-width="1"/>
-<g>
-  <line x1="0" y1="46" x2="0" y2="68" stroke="{LAVANDA}" stroke-width="1.6"/>
-  <circle cx="0" cy="58" r="2.2" fill="none" stroke="{LAVANDA}" stroke-width="1.3"/>
-  <circle cx="0" cy="74" r="6" fill="url(#brilhoLavanda)"/>
-  <circle cx="0" cy="74" r="5.2" fill="none" stroke="#e7dcff" stroke-width="1.8"/>
-  {balanca(0, 46, 14, 2.6)}
-</g>
-<circle cx="-5" cy="46" r="3.4" fill="{pele}"/><circle cx="5" cy="46" r="3.4" fill="{pele}"/>
-<path d="M-22 22 L-44 10 L-31 29 Z" fill="#cfd2e6" stroke="#9aa0c4" stroke-width="1"/>
-<path d="M22 22 L44 10 L31 29 Z" fill="#cfd2e6" stroke="#9aa0c4" stroke-width="1"/>
-{gola}
-<path d="M-21 0 C-32 -4 -41 -10 -48 -15 C-42 -4 -32 6 -21 9 Z" fill="{pele}"/>
-<path d="M-24 2 C-32 -1 -38 -5 -42 -9 C-37 -3 -31 3 -24 6 Z" fill="{pele_s}"/>
-<path d="M21 0 C32 -4 41 -10 48 -15 C42 -4 32 6 21 9 Z" fill="{pele}"/>
-<path d="M24 2 C32 -1 38 -5 42 -9 C37 -3 31 3 24 6 Z" fill="{pele_s}"/>
-<circle cx="-34" cy="5" r="2.6" fill="none" stroke="#dfe2f5" stroke-width="1.2"/>
-<circle cx="34" cy="5" r="2.6" fill="none" stroke="#dfe2f5" stroke-width="1.2"/>
-<ellipse cx="0" cy="-6" rx="26" ry="22" fill="{cabelo_s}"/>
-<ellipse cx="0" cy="0" rx="24" ry="22.5" fill="{pele}"/>
-<path d="M-25 2 C-28 -20 -12 -31 3 -30 C20 -29 29 -17 26 2 C24 -6 20 -11 14 -13 C8 -6 -2 -2 -14 -2 C-18 -1 -22 0 -25 2 Z" fill="{cabelo}"/>
-<path d="M14 -13 C24 -7 27 6 22 17 C20 6 16 -2 10 -8 Z" fill="{cabelo}"/>
-<path d="M-24 0 C-27 8 -25 14 -21 18 C-22 10 -21 4 -18 -1 Z" fill="{cabelo}"/>
-<path d="M-6 -26 C-2 -16 2 -10 8 -8 M6 -27 C10 -20 14 -16 18 -12 M-16 -21 C-14 -12 -10 -6 -4 -4" fill="none" stroke="{cabelo_s}" stroke-width="1.1" stroke-linecap="round"/>
-<ellipse cx="-15" cy="11" rx="4.2" ry="2.2" fill="#c99be6" opacity=".5"/>
-<ellipse cx="15" cy="11" rx="4.2" ry="2.2" fill="#c99be6" opacity=".5"/>
-<g class="olho"><ellipse cx="-9" cy="6" rx="3.4" ry="3.2" fill="#f1e9ff"/><circle cx="-8.6" cy="6.3" r="1.5" fill="{ROXO}"/></g>
-<g class="olho"><ellipse cx="9" cy="6" rx="3.4" ry="3.2" fill="#f1e9ff"/><circle cx="9.4" cy="6.3" r="1.5" fill="{ROXO}"/></g>
-<path d="M-13.2 4 Q-9 1.6 -5 3.6 M5 3.6 Q9 1.6 13.2 4" fill="none" stroke="#2c2356" stroke-width="1.8" stroke-linecap="round"/>
-<path d="M-3 14 Q1 15.6 5 12.6" fill="none" stroke="#2c2356" stroke-width="1.4" stroke-linecap="round"/>"""
 
 
 def mini_caleb():
-    """Caleb Widogast: cabelo ruivo bagunçado, barba por fazer, casaco comprido, Frumpkin no ombro e fogo na mão."""
-    pele = "#f3d3bb"
-    cabelo, cabelo_s, cabelo_l = "#b4502f", "#8f3d27", "#d97a52"
-    casaco, casaco_s = "#5d4535", "#4a3529"
-    return f"""<path d="M-27 -2 C-31 16 -29 30 -20 36 Q0 40 20 36 C29 30 31 16 27 -2 Z" fill="{cabelo_s}"/>
-<path d="M-22 22 L-30 90 Q0 96 30 90 L22 22 Z" fill="{casaco_s}"/>
-<path d="M-8 24 L-12 88 L12 88 L8 24 Z" fill="#8b78b8"/>
-<path d="M-6 26 L-7 72 L7 72 L6 26 Z" fill="#3b3340"/>
-<rect x="-7" y="72" width="5.5" height="16" fill="#2c2733"/><rect x="1.5" y="72" width="5.5" height="16" fill="#2c2733"/>
-<rect x="-8.5" y="86" width="8" height="6" rx="2" fill="#3a2a22"/><rect x="0.5" y="86" width="8" height="6" rx="2" fill="#3a2a22"/>
-<path d="M-20 24 L-28 88 L-10 88 L-6 26 Z" fill="{casaco}"/>
-<path d="M20 24 L28 88 L10 88 L6 26 Z" fill="{casaco}"/>
-<rect x="-9" y="56" width="18" height="4" rx="1" fill="#2a2026"/><rect x="-2" y="55.5" width="4" height="5" rx="1" fill="{OURO}" opacity=".8"/>
-<path d="M-20 28 Q-28 40 -26 52 L-20 52 Q-20 40 -15 32 Z" fill="{casaco}"/>
-<rect x="-31" y="49" width="10" height="12" rx="1.5" fill="#7a2e3a" transform="rotate(-8 -26 55)"/>
-<rect x="-29.5" y="50" width="2" height="10" fill="#e9d9b8" transform="rotate(-8 -26 55)"/>
-<circle cx="-23" cy="54" r="3.6" fill="{pele}"/>
-<path d="M18 28 Q30 30 37 40 L32 45 Q26 38 16 35 Z" fill="{casaco}"/>
-<circle cx="35" cy="43" r="3.7" fill="{pele}"/>
-<circle cx="36" cy="31" r="15" fill="url(#brilhoFogo)" class="pulsa"/>
-<g class="labareda"><path d="M36 18 C43 26 44 33 40.5 37.5 Q36 41.5 31.5 37.5 C28 33 30 26 36 18 Z" fill="{FOGO}"/>
-<path d="M36 26 C39.5 30 40 34 38 36.5 Q36 38.5 34 36.5 C32 34 33 30 36 26 Z" fill="{OURO}"/></g>
-<path d="M-17 18 Q0 28 17 18 L17 26 Q0 34 -17 26 Z" fill="#6e6488"/>
-<path d="M6 26 L12 46 L4 47 L1 28 Z" fill="#5f5679"/>
-<ellipse cx="0" cy="0" rx="24" ry="22.5" fill="{pele}"/>
-<path d="M-19 8 C-14 22 14 22 19 8 C16 18 8 23 0 23 C-8 23 -16 18 -19 8 Z" fill="#b5634a" opacity=".3"/>
-<path d="M-26 4 C-30 -18 -14 -31 2 -31 C20 -31 31 -18 26 4 L22 -5 L19 3 L15 -9 L9 -1 L4 -12 L-2 -2 L-8 -11 L-12 1 L-17 -7 L-21 5 Z" fill="{cabelo}"/>
-<path d="M-26 2 C-29 12 -27 22 -21 28 C-22 18 -21 10 -19 2 Z" fill="{cabelo}"/>
-<path d="M26 2 C29 12 27 22 21 28 C22 18 21 10 19 2 Z" fill="{cabelo}"/>
-<path d="M-10 -26 C-14 -20 -16 -14 -17 -9 M4 -28 C2 -22 1 -18 0 -13 M14 -25 C16 -20 17 -14 17 -10" fill="none" stroke="{cabelo_l}" stroke-width="1.2" stroke-linecap="round"/>
-<path d="M-13 0 Q-9 -2.2 -5 -0.6 M5 -0.6 Q9 -2.2 13 0" fill="none" stroke="{cabelo_s}" stroke-width="1.5" stroke-linecap="round"/>
-{olhos_e_rosto("#2e3a5c")}
-<path d="M-3 13.5 Q0 15.8 3 13.5" fill="none" stroke="#6b3a2c" stroke-width="1.4" stroke-linecap="round"/>
-<g>
-  <path d="M-15 19 C-8 14 -8 7 -12 4" fill="none" stroke="#e8913f" stroke-width="3.2" stroke-linecap="round">{balanca(-15, 19, 10, 2.2)}</path>
-  <ellipse cx="-24" cy="19" rx="9.5" ry="6.2" fill="#e8913f"/>
-  <path d="M-26 14 v9 M-22 13.5 v9 M-18 15 v7" stroke="#b8612a" stroke-width="1.3" stroke-linecap="round"/>
-  <path d="M-36.5 7 L-37 -1 L-31.5 4 Z" fill="#ef9a48"/><path d="M-28.5 4 L-25.5 -2.5 L-24.5 5 Z" fill="#ef9a48"/>
-  <circle cx="-30.5" cy="10" r="6.8" fill="#ef9a48"/>
-  <path d="M-33 5 l1 3 M-30.5 4.2 v3 M-28 5 l-1 3" stroke="#b8612a" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M-34 10.5 q1.4 1.2 2.8 0 M-29.2 10.5 q1.4 1.2 2.8 0" fill="none" stroke="#5a2e12" stroke-width="1" stroke-linecap="round"/>
-  <path d="M-31.4 13 l.9 .8 l.9 -.8 Z" fill="#ff9ecb"/>
+    """Caleb Widogast: cabelo ruivo bagunçado, casaco surrado, cachecol, livro de magias, fogo na mão e o Frumpkin no ombro."""
+    pele, linha = "#f8dfcc", "#5a3326"
+    cab, cab_s, cab_l = "#c65c3b", "#98432c", "#ec9a72"
+    casaco, casaco_s = "#7a5a43", "#5c4231"
+    L = traco(linha)
+    return f"""<path d="M-28 -2 C-32 14 -30 26 -21 31 L21 31 C30 26 32 14 28 -2 Z" fill="{cab_s}" {L}/>
+<rect x="-10" y="51" width="8.5" height="10" rx="3.2" fill="#3b2b24" {L}/>
+<rect x="1.5" y="51" width="8.5" height="10" rx="3.2" fill="#3b2b24" {L}/>
+<path d="M-14 20 Q-19 36 -21 53 Q0 58.5 21 53 Q19 36 14 20 Z" fill="{casaco}" {L}/>
+<path d="M-6 21 L-6.6 52.6 Q0 54 6.6 52.6 L6 21 Z" fill="#efe4cf"/>
+<path d="M-6 21 L-7 54.4 M6 21 L7 54.4" fill="none" stroke="{casaco_s}" stroke-width="1.5"/>
+<path d="M-14 24 Q-22 31 -21 41 L-15 42 Q-15 34 -11 28 Z" fill="{casaco}" {L}/>
+<g transform="rotate(-12 -17 44)">
+  <rect x="-25" y="37" width="14" height="16" rx="2" fill="#7d2f3d" {L}/>
+  <rect x="-23.4" y="38.6" width="2.2" height="12.8" fill="#f1e3c3"/>
+  <path d="M-15.6 41.2 l1.1 2.3 2.5 .35 -1.8 1.7 .45 2.5 -2.25 -1.2 -2.25 1.2 .45 -2.5 -1.8 -1.7 2.5 -.35 Z" fill="#f2c45a"/>
+</g>
+<circle cx="-14.6" cy="44" r="3.5" fill="{pele}" {L}/>
+<path d="M13 24 Q22 26 26 34 L21 37.4 Q18 31 11 30 Z" fill="{casaco}" {L}/>
+<circle cx="24.4" cy="35.4" r="3.7" fill="{pele}" {L}/>
+<circle cx="25" cy="23" r="15" fill="url(#brilhoFogo)" class="pulsa"/>
+<g class="labareda"><path d="M25 11 C31.5 18 32.5 24.5 29.2 28.6 Q25 32.2 20.8 28.6 C17.5 24.5 18.5 18 25 11 Z" fill="{FOGO}"/>
+<path d="M25 18.4 C28.2 22 28.7 25.6 27 27.8 Q25 29.4 23 27.8 C21.3 25.6 21.8 22 25 18.4 Z" fill="#ffe39a"/></g>
+<path d="M-15 16.5 Q0 26 15 16.5 L16.4 23 Q0 32 -16.4 23 Z" fill="#6c5a8f" {L}/>
+<path d="M3.4 25.6 L8.6 40.4 L2.6 41.8 L.4 27.4 Z" fill="#5d4c7e" {L}/>
+<ellipse cx="0" cy="0" rx="26" ry="24" fill="{pele}" {L}/>
+<path d="M-27 7 C-32 -18 -15 -31 2 -30 C20 -29 32 -17 27 7 Q25 -1 20 -4 Q20 3 16 5 Q14 -3 9 -8 Q8 0 3 2 Q1 -5 -4 -9 Q-4 -1 -9 1 Q-11 -5 -16 -7 Q-17 1 -21 3 Q-24 -1 -27 7 Z" fill="{cab}" {L}/>
+<path d="M-27 2 C-31 12 -29 20 -24 25 C-25 17 -24 10 -21 4 Z" fill="{cab}" {L}/>
+<path d="M27 2 C31 12 29 20 24 25 C25 17 24 10 21 4 Z" fill="{cab}" {L}/>
+<path d="M3 -29.6 Q8 -40 14.6 -37 Q8.4 -35.6 7.4 -29" fill="{cab}" {L}/>
+<path d="M-12 -24 Q-16 -17 -17 -10 M2 -26.6 Q0 -20 -1 -14 M14 -23 Q17 -17 17 -11" fill="none" stroke="{cab_l}" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+<path d="M-15 -5 Q-11 -7.4 -6.6 -7.2 M6.6 -7.2 Q11 -7.4 15 -5" fill="none" {traco(cab_s, 1.6)}/>
+{olho(-10.4, 5, "irisCaleb", "#29223f", -1)}{olho(10.4, 5, "irisCaleb", "#29223f", 1)}
+{bochechas()}
+<path d="M-2.6 14.4 Q0 16.6 2.6 14.4" fill="none" {traco(linha, 1.4)}/>
+<g transform="translate(-33,13)">{frumpkin()}</g>"""
+
+
+def mini_essek():
+    """Essek Thelyss: pele lavanda, cabelo branco de lado, orelhas longas, gola de pelo e o relógio da dunamancia."""
+    pele, pele_s, linha = "#aca8dc", "#8d88c4", "#362a63"
+    cab, cab_s = "#f6f4fd", "#c9c4e8"
+    manto, manto_s = "#43327f", "#2b2058"
+    L = traco(linha)
+    marcas = "".join(
+        f'<line x1="0" y1="-33" x2="0" y2="{-36.5 if i % 3 else -39.5}" stroke="{LAVANDA}" stroke-width="{1.3 if i % 3 else 2}" '
+        f'transform="rotate({i * 30} 0 0)"/>'
+        for i in range(12)
+    )
+    relogio = f"""<g transform="translate(0,12)">
+  <circle r="54" fill="url(#brilhoLavanda)" class="pulsa"/>
+  <circle r="42" fill="none" stroke="{LAVANDA}" stroke-opacity=".4" stroke-width="1.4" stroke-dasharray="2 5">{gira(0, 0, 40, -1)}</circle>
+  <circle r="37" fill="{ROXO}" fill-opacity=".08" stroke="{LAVANDA}" stroke-opacity=".6" stroke-width="1.4"/>
+  <g stroke-linecap="round" opacity=".8">{marcas}</g>
+  <g><line x1="0" y1="0" x2="0" y2="-28" stroke="{LAVANDA}" stroke-width="1.8" stroke-linecap="round"/>{gira(0, 0, 9)}</g>
 </g>"""
+    pelo = [(-24, 18, 6.6), (-17, 23.5, 7.6), (-8, 26.6, 7.8), (0, 27.4, 7.8), (8, 26.6, 7.8), (17, 23.5, 7.6), (24, 18, 6.6)]
+    gola = "".join(f'<circle cx="{x}" cy="{y}" r="{r + 1.5}" fill="{linha}"/>' for x, y, r in pelo)
+    gola += "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#e2def2"/>' for x, y, r in pelo)
+    gola += "".join(f'<circle cx="{x - .8}" cy="{y - 1.4}" r="{r * .72:.1f}" fill="#fbfaff"/>' for x, y, r in pelo)
+    return f"""{relogio}
+<g class="capa"><path d="M-16 19 C-37 34 -35 58 -21 70 Q0 64 21 70 C35 58 37 34 16 19 Z" fill="{manto_s}" {L}/></g>
+<path d="M-13 21 Q-18 40 -15 57 Q-7 62.6 0 67.6 Q7 62.6 15 57 Q18 40 13 21 Z" fill="{manto}" {L}/>
+<path d="M0 32 V66" stroke="{LAVANDA}" stroke-opacity=".55" stroke-width="1.3"/>
+<path d="M-14.6 56 Q-7 61.4 0 66 Q7 61.4 14.6 56" fill="none" stroke="{LAVANDA}" stroke-opacity=".6" stroke-width="1.2"/>
+<g>
+  <line x1="0" y1="42" x2="0" y2="56" stroke="{LAVANDA}" stroke-width="1.4"/>
+  <circle cx="0" cy="61" r="6" fill="url(#brilhoLavanda)"/>
+  <circle cx="0" cy="61" r="4.4" fill="#2b2058" stroke="#e9deff" stroke-width="1.6"/>
+  <circle cx="0" cy="61" r="1.3" fill="#e9deff"/>
+  {balanca(0, 42, 12, 2.6)}
+</g>
+<path d="M-13 25 Q-17.4 36 -8.4 42.4 L-3.6 38.4 Q-9.4 33.6 -8.4 26 Z" fill="{manto}" {L}/>
+<path d="M13 25 Q17.4 36 8.4 42.4 L3.6 38.4 Q9.4 33.6 8.4 26 Z" fill="{manto}" {L}/>
+<circle cx="-4.2" cy="40.6" r="3.3" fill="{pele}" {L}/><circle cx="4.2" cy="40.6" r="3.3" fill="{pele}" {L}/>
+{gola}
+<ellipse cx="0" cy="-3" rx="27" ry="25" fill="{cab_s}" {L}/>
+<path d="M-23 -1 C-33 -5 -42 -11 -50 -16.5 C-44 -4 -34 6 -22 8.5 Z" fill="{pele}" {L}/>
+<path d="M-26 1.4 C-33 -1.6 -39 -5.6 -43.6 -9.6 C-38.6 -3 -32.6 3 -25.4 5.4 Z" fill="{pele_s}"/>
+<path d="M23 -1 C33 -5 42 -11 50 -16.5 C44 -4 34 6 22 8.5 Z" fill="{pele}" {L}/>
+<path d="M26 1.4 C33 -1.6 39 -5.6 43.6 -9.6 C38.6 -3 32.6 3 25.4 5.4 Z" fill="{pele_s}"/>
+<circle cx="-34" cy="5" r="2.3" fill="none" stroke="#efe9ff" stroke-width="1.2"/><circle cx="34" cy="5" r="2.3" fill="none" stroke="#efe9ff" stroke-width="1.2"/>
+<ellipse cx="0" cy="0" rx="26" ry="24" fill="{pele}" {L}/>
+<path d="M-27 6 C-31 -19 -14 -31 3 -30 C21 -29 31 -17 27 5 C26 -5 21 -11 14 -13 C9 -5 -3 -2.4 -15 -2.4 C-20 -1.6 -24 1.6 -27 6 Z" fill="{cab}" {L}/>
+<path d="M14 -13 C25 -7 28.6 7 22 21 C21 9 17 1 9.6 -7.4 Z" fill="{cab}" {L}/>
+<path d="M-26 2 C-29 10 -27 16 -23 20 C-24 12 -23 6 -20 1 Z" fill="{cab}" {L}/>
+<path d="M-6 -26 C-2 -16 2 -10 8 -8 M6 -27 C10 -20 14 -16 18 -12 M-16 -21 C-14 -12 -10 -7 -4 -5" fill="none" stroke="{cab_s}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M-15 -4.4 Q-11 -6.4 -6.6 -5.6 M6.6 -6.6 Q11 -8.6 15 -6.4" fill="none" {traco(cab_s, 1.6)}/>
+{olho(-10.4, 5, "irisEssek", "#2a2050", -1)}{olho(10.4, 5, "irisEssek", "#2a2050", 1)}
+{bochechas()}
+<path d="M-3 14 Q1 16 4.6 13" fill="none" {traco(linha, 1.4)}/>"""
 
 
 def mini_jester():
-    """Jester Lavorre: tiefling azul, chifrinhos, sardas, pirulito gigante e muito brilho."""
-    pele, pele_s = "#78aef0", "#5f97dc"
-    cabelo, cabelo_s = "#2f66cf", "#234fa6"
-    return f"""<path d="M10 70 C30 78 38 62 31 53" fill="none" stroke="{pele_s}" stroke-width="3" stroke-linecap="round">{balanca(10, 70, 8, 1.8)}</path>
-<path d="M-26 0 C-30 18 -28 28 -22 32 Q0 30 22 32 C28 28 30 18 26 0 Z" fill="{cabelo_s}"/>
-<rect x="-9" y="70" width="5" height="14" fill="{pele}"/><rect x="4" y="70" width="5" height="14" fill="{pele}"/>
-<rect x="-10.5" y="81" width="8" height="8" rx="2" fill="#6b3d2e"/><rect x="2.5" y="81" width="8" height="8" rx="2" fill="#6b3d2e"/>
-<path d="M-14 24 L-15 50 L15 50 L14 24 Z" fill="#2f6a55"/>
-<path d="M-15 48 L-25 72 Q0 79 25 72 L15 48 Z" fill="#3a7d63"/>
-<path d="M-25 72 Q0 79 25 72" fill="none" stroke="{ROSA}" stroke-width="2.2"/>
-<rect x="-15" y="46" width="30" height="5" rx="1.5" fill="#f2b84b"/>
-<path d="M-18 22 Q0 34 18 22 L22 34 Q0 44 -22 34 Z" fill="#24553f"/>
-<g>
-  <path d="M-14 28 Q-28 24 -35 11 L-31 9 Q-25 20 -12 24 Z" fill="{pele}"/>
-  <circle cx="-34" cy="8" r="3.8" fill="{pele}"/>
-  {balanca(-13, 27, 12, 1.1)}
+    """Jester Lavorre: tiefling azul, chifrinhos, sardas, laços cor-de-rosa, rabinho e o pirulito gigante."""
+    pele, pele_s, linha = "#85b9f3", "#649be1", "#22407a"
+    cab, cab_s = "#2f62c8", "#21499e"
+    vest, vest_s = "#2f8068", "#235f4e"
+    L = traco(linha)
+    laco = lambda x, y: (f'<g transform="translate({x},{y})"><path d="M0 0 L-6 -3.6 L-6 3.6 Z M0 0 L6 -3.6 L6 3.6 Z" fill="{ROSA}" {traco(linha, 1.2)}/>'
+                         f'<circle r="1.8" fill="{ROSA}" {traco(linha, 1.1)}/></g>')
+    return f"""<g>{balanca(8, 50, 9, 1.8)}
+  <path d="M8 50 C26 58 35 46 31 35" fill="none" {traco(linha, 4.6)}/>
+  <path d="M8 50 C26 58 35 46 31 35" fill="none" {traco(pele_s, 2.6)}/>
+  <path d="M31 36 L25.4 33.4 L31.6 26.6 L35 34.6 Z" fill="{pele_s}" {traco(linha, 1.3)}/>
 </g>
-<path d="M14 28 Q24 34 26 42 L22 44 Q20 38 12 34 Z" fill="{pele}"/>
-<line x1="25" y1="44" x2="34" y2="20" stroke="#f6f2ff" stroke-width="2" stroke-linecap="round"/>
-<circle cx="25" cy="44" r="3.8" fill="{pele}"/>
-<circle cx="35" cy="13" r="13" fill="url(#brilhoRosa)" class="pulsa"/>
-<circle cx="35" cy="13" r="8.5" fill="{ROSA}"/>
-<path d="M35 13 m0 -6 a6 6 0 1 1 -5.5 3.5 a4 4 0 1 1 3.6 -1.4 a2 2 0 1 1 1.9 .6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">{gira(35, 13, 6)}</path>
-<ellipse cx="0" cy="0" rx="24" ry="22.5" fill="{pele}"/>
-<path d="M-13 -18 C-20 -30 -14 -39 -5 -37 C-11 -32 -12 -26 -8 -20 Z" fill="#7b6aa8"/>
-<path d="M13 -18 C20 -30 14 -39 5 -37 C11 -32 12 -26 8 -20 Z" fill="#7b6aa8"/>
-<path d="M-26 6 C-30 -18 -12 -30 2 -30 C20 -30 31 -18 26 6 C22 0 20 -6 18 -10 C12 -4 4 -6 0 -12 C-4 -6 -12 -4 -18 -10 C-20 -4 -22 0 -26 6 Z" fill="{cabelo}"/>
-<circle cx="-29" cy="21" r="6.5" fill="{cabelo}"/><circle cx="29" cy="21" r="6.5" fill="{cabelo}"/>
-<rect x="-31" y="12.5" width="5" height="3" rx="1.2" fill="{ROSA}"/><rect x="26" y="12.5" width="5" height="3" rx="1.2" fill="{ROSA}"/>
-<g fill="#4f86d4"><circle cx="-16" cy="9.5" r=".9"/><circle cx="-13" cy="11.5" r=".9"/><circle cx="-18" cy="12" r=".9"/>
-<circle cx="16" cy="9.5" r=".9"/><circle cx="13" cy="11.5" r=".9"/><circle cx="18" cy="12" r=".9"/></g>
-<ellipse cx="-14" cy="13" rx="4" ry="2" fill="{ROSA}" opacity=".45"/><ellipse cx="14" cy="13" rx="4" ry="2" fill="{ROSA}" opacity=".45"/>
-<g class="olho"><ellipse cx="-9" cy="4.5" rx="3.7" ry="4.6" fill="#4a2a7a"/><circle cx="-7.8" cy="2.8" r="1.4" fill="#fff"/><circle cx="-10" cy="6.6" r=".7" fill="#fff"/></g>
-<g class="olho"><ellipse cx="9" cy="4.5" rx="3.7" ry="4.6" fill="#4a2a7a"/><circle cx="10.2" cy="2.8" r="1.4" fill="#fff"/><circle cx="8" cy="6.6" r=".7" fill="#fff"/></g>
-<path d="M-5 12 Q0 19.5 5 12 Z" fill="#3a1f4a"/><path d="M-2.4 15.6 Q0 14 2.4 15.6 Q0 17.6 -2.4 15.6 Z" fill="{ROSA}"/>"""
+<path d="M-27 -2 C-31 14 -29 24 -22 28 L22 28 C29 24 31 14 27 -2 Z" fill="{cab_s}" {L}/>
+<ellipse cx="-30" cy="17" rx="7" ry="8.4" fill="{cab}" {L}/><ellipse cx="30" cy="17" rx="7" ry="8.4" fill="{cab}" {L}/>
+<rect x="-9" y="49" width="6.4" height="8" fill="{pele}" {L}/><rect x="2.6" y="49" width="6.4" height="8" fill="{pele}" {L}/>
+<rect x="-10.4" y="54.4" width="8.6" height="7" rx="2.6" fill="#6b3d2e" {L}/><rect x="1.8" y="54.4" width="8.6" height="7" rx="2.6" fill="#6b3d2e" {L}/>
+<path d="M-12 35 Q-22 46 -24.6 53 Q0 59.4 24.6 53 Q22 46 12 35 Z" fill="{vest}" {L}/>
+<path d="M-23.6 51.6 Q0 57.8 23.6 51.6" fill="none" stroke="{ROSA}" stroke-width="2"/>
+<path d="M-12 20 L-13 37 L13 37 L12 20 Z" fill="{vest_s}" {L}/>
+<path d="M-12 20 Q0 28 12 20 L10.4 25.4 Q0 31 -10.4 25.4 Z" fill="#f6f0fd" {L}/>
+<rect x="-13.4" y="34" width="26.8" height="4.4" rx="1.6" fill="#f2c45a" {L}/>
+<g>{balanca(-11, 24, 13, 1.1)}
+  <path d="M-11 23 Q-24 19 -30 7 L-25.6 5 Q-21 15 -9.4 19 Z" fill="{vest_s}" {L}/>
+  <circle cx="-28.4" cy="4.4" r="3.8" fill="{pele}" {L}/>
+</g>
+<line x1="21" y1="40" x2="31" y2="14" stroke="#f7f3ff" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M12 24 Q21 30 23 38 L19 40.4 Q17 34 10 30 Z" fill="{vest_s}" {L}/>
+<circle cx="21" cy="40" r="3.8" fill="{pele}" {L}/>
+<circle cx="32" cy="9" r="14" fill="url(#brilhoRosa)" class="pulsa"/>
+<circle cx="32" cy="9" r="9" fill="{ROSA}" {L}/>
+<path d="M32 9 m0 -5.6 a5.6 5.6 0 1 1 -5.1 3.3 a3.8 3.8 0 1 1 3.4 -1.3 a1.9 1.9 0 1 1 1.8 .6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">{gira(32, 9, 6)}</path>
+<ellipse cx="0" cy="0" rx="26" ry="24" fill="{pele}" {L}/>
+<path d="M-27 6 C-31 -18 -13 -30 2 -30 C20 -30 31 -18 27 6 C24.6 0 22.6 -5 20.4 -9 C15 -3.6 7 -4.6 3 -11 C-1 -4.6 -9 -3.6 -14 -10 C-17.4 -4 -22 0 -27 6 Z" fill="{cab}" {L}/>
+<path d="M-12 -23 C-21 -33 -15 -43 -5 -41 C-11 -37 -12.4 -31 -7 -26 Z" fill="#8c7ec4" {L}/>
+<path d="M12 -23 C21 -33 15 -43 5 -41 C11 -37 12.4 -31 7 -26 Z" fill="#8c7ec4" {L}/>
+<path d="M-9 -28 C-13 -33 -11 -37 -7 -38" fill="none" stroke="#b6abe2" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M-10 -22 Q-14 -16 -15 -11 M10 -24 Q14 -19 16 -12" fill="none" stroke="#5a86e0" stroke-width="1.3" stroke-linecap="round"/>
+{laco(-27, 9)}{laco(27, 9)}
+<path d="M-15 -5.4 Q-11 -7.8 -6.6 -6.8 M6.6 -6.8 Q11 -7.8 15 -5.4" fill="none" {traco(cab_s, 1.6)}/>
+{olho(-10.4, 5, "irisJester", "#2b1650", -1)}{olho(10.4, 5, "irisJester", "#2b1650", 1)}
+{bochechas()}
+<g fill="#4c80d0"><circle cx="-17" cy="8.6" r=".85"/><circle cx="-14" cy="11.4" r=".85"/><circle cx="-18.4" cy="12" r=".85"/>
+<circle cx="17" cy="8.6" r=".85"/><circle cx="14" cy="11.4" r=".85"/><circle cx="18.4" cy="12" r=".85"/></g>
+<path d="M-5 12.6 Q0 20.4 5 12.6 Z" fill="#3a1a4a" {traco(linha, 1.2)}/>
+<path d="M-2.6 16.4 Q0 14.8 2.6 16.4 Q0 18.4 -2.6 16.4 Z" fill="#ff8fb8"/>
+<path d="M1.6 12.8 l1.2 2.2 l1.1 -2.2 Z" fill="#fff"/>"""
+
+
+def gata(sid="g"):
+    """A minha gata: escaminha de tartaruga, pelagem preta com manchas laranja e marrom, olhos âmbar."""
+    preto, laranja, marrom, cre = "#2a2321", "#e0843f", "#8e5a37", "#f0b77a"
+    linha = "#76625a"
+    corpo = "M-12 6 C-20 16 -21 32 -15 38 Q0 42 15 38 C21 32 20 16 12 6 Z"
+    orelha_e = "M-15.4 -4 L-14.4 -20.4 L-3.6 -12 Z"
+    orelha_d = "M15.4 -4 L14.4 -20.4 L3.6 -12 Z"
+    cabeca = '<ellipse cx="0" cy="0" rx="17.5" ry="14.5"/>'
+    formas = f'<path d="{corpo}"/><path d="{orelha_e}"/><path d="{orelha_d}"/>{cabeca}'
+    manchas = f"""<path d="{orelha_d}" fill="{laranja}"/>
+  <path d="M-19 -6 C-15 -13 -6 -12 -3.4 -6 C-2 0 -6 3 -9 1.6 C-12 4.6 -17 5 -19 2 Z" fill="{laranja}"/>
+  <path d="M-15 -8 q3 -2 6 0" fill="none" stroke="{marrom}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M7 4 C10 1 15 2 17 6 C14 9 10 9 7 7 Z" fill="{marrom}"/>
+  <path d="M10 -6 q3 -1 5 1" fill="none" stroke="{laranja}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M0 -14 L-1.6 4 L1.6 4 Z" fill="{cre}"/>
+  <path d="M-15 13 C-9 11 -4 17 -6 23 C-8 29 -15 30 -18 24 Z" fill="{laranja}"/>
+  <path d="M-12 18 q2 3 1 6" fill="none" stroke="{marrom}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M5 21 C11 17 18 21 17 29 C14 34 8 32 6 28 Z" fill="{marrom}"/>
+  <path d="M9 24 q3 1 4 4" fill="none" stroke="{laranja}" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M3 11 q4 2 6 6" fill="none" stroke="{laranja}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-5 31 q3 3 7 2" fill="none" stroke="{marrom}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M-16 33 q3 -2 6 -1" fill="none" stroke="{laranja}" stroke-width="1.8" stroke-linecap="round"/>"""
+    L = traco(linha, 1.5)
+    return f"""<defs><clipPath id="pelagem_{sid}">{formas}</clipPath></defs>
+<g>{balanca(14, 35, 9, 3.4)}
+  <path d="M13 36 C30 38 32 20 23 12" fill="none" {traco(linha, 7.4)}/>
+  <path d="M13 36 C30 38 32 20 23 12" fill="none" {traco(preto, 4.6)}/>
+  <path d="M27 24 C28 19 26.4 15 23 12" fill="none" {traco(laranja, 4.6)}/>
+</g>
+<g fill="{linha}" {traco(linha, 3)}>{formas}</g>
+<g fill="{preto}">{formas}</g>
+<g clip-path="url(#pelagem_{sid})">{manchas}</g>
+<path d="M-13.4 -6.6 L-13 -15.6 L-7.4 -11.2 Z M13.4 -6.6 L13 -15.6 L7.4 -11.2 Z" fill="#c9707e" opacity=".85"/>
+<ellipse cx="-6.4" cy="38.4" rx="4.8" ry="3.2" fill="{preto}" {L}/>
+<ellipse cx="6.4" cy="38.4" rx="4.8" ry="3.2" fill="{laranja}" {L}/>
+<path d="M-7.6 37.4 v2 M-5.2 37.4 v2 M5.2 37.4 v2 M7.6 37.4 v2" fill="none" stroke="{linha}" stroke-width=".9" stroke-linecap="round"/>
+<g class="olho"><circle cx="-6.8" cy="1.6" r="4.8" fill="url(#irisGata)" {traco("#140e0c", 1.1)}/>
+<ellipse cx="-6.8" cy="2" rx="1.7" ry="3.5" fill="#140e0c"/><circle cx="-5" cy="-.6" r="1.7" fill="#fff"/><circle cx="-8.4" cy="3.8" r=".8" fill="#fff"/></g>
+<g class="olho"><circle cx="6.8" cy="1.6" r="4.8" fill="url(#irisGata)" {traco("#140e0c", 1.1)}/>
+<ellipse cx="6.8" cy="2" rx="1.7" ry="3.5" fill="#140e0c"/><circle cx="8.6" cy="-.6" r="1.7" fill="#fff"/><circle cx="5.2" cy="3.8" r=".8" fill="#fff"/></g>
+<path d="M-1.9 6.6 h3.8 l-1.9 2.1 Z" fill="#ec95a3"/>
+<path d="M-3.2 10 q1.6 1.7 3.2 0 q1.6 1.7 3.2 0" fill="none" {traco(linha, 1.1)}/>
+<path d="M-9 12.8 Q0 16.4 9 12.8" fill="none" stroke="{linha}" stroke-width="1" opacity=".55"/>
+<ellipse cx="-11" cy="8" rx="3.2" ry="1.8" fill="url(#rubor)"/><ellipse cx="11" cy="8" rx="3.2" ry="1.8" fill="url(#rubor)"/>
+<path d="M-9 7.4 L-21 5.4 M-9 9 L-21 10 M9 7.4 L21 5.4 M9 9 L21 10" stroke="#d9cec6" stroke-width=".7" stroke-linecap="round" opacity=".7"/>"""
 
 
 def personagem(desenho, x, y, escala=1.0, atraso=0.0, sombra_cor=LAVANDA, sombra_y=112):
@@ -388,89 +512,82 @@ def beacon(x, y, r, classe="pulsa"):
 
 
 # ------------------------------------------------------------------ banner
-def cidade(w, base, semente=3):
-    """Silhueta de Rosohna: torres pontudas, mais baixas no centro para não brigar com o texto."""
-    partes, janelas = [], []
-    x = 0
-    s = semente
-    i = 0
-    while x < w:
-        s = (s * 1103515245 + 12345) % 2147483648
-        larg = 14 + s % 22
-        dist_centro = abs((x + larg / 2) - w / 2) / (w / 2)
-        alt = 10 + dist_centro * 46 + (s >> 8) % 18
-        topo = base - alt
-        ponta = 10 + (s >> 4) % 22
-        partes.append(f"M{x} {base} V{topo:.0f} L{x + larg / 2:.1f} {topo - ponta:.0f} L{x + larg} {topo:.0f} V{base} Z")
-        if alt > 24 and i % 2 == 0:
-            for j in range(int(alt // 16)):
-                jy = topo + 7 + j * 13
-                janelas.append(f'<rect x="{x + larg / 2 - 1.5:.1f}" y="{jy:.0f}" width="3" height="5" rx="1" fill="{TEAL}" '
-                               f'style="animation: pisca {2.5 + (i + j) % 4:.1f}s ease-in-out {(i * .41 + j * .9) % 4:.2f}s infinite; opacity:.3"/>')
-        x += larg + (s >> 12) % 6
-        i += 1
-    return (f'<path d="{" ".join(partes)}" fill="#1d1640"/>' + "".join(janelas))
-
-
 def gerar_banner():
-    w, h = 840, 260
+    w, h = 840, 300
     frases = [
-        "Ciência da Computação · UNIFAL-MG",
-        "Front-end, interfaces e game dev",
-        "Mestre de RPG nas horas vagas",
-        "Fã de Critical Role · Mighty Nein",
+        "front-end com carinho nos detalhes",
+        "jogos em Unity e C#",
+        "mestre de RPG nas horas vagas",
+        "Critical Role toda quinta-feira",
     ]
-    ciclo = 16
+    ciclo = 18
     fatia = ciclo / len(frases)
     estilo = [
-        "@keyframes cursor { 0%,100% { opacity: 1 } 50% { opacity: .25 } }",
-        ".cursor { animation: cursor 2.4s ease-in-out infinite; }",
+        "@keyframes cursor { 0%,100% { opacity: 1 } 50% { opacity: 0 } }",
+        ".cursor { animation: cursor 1.1s steps(1) infinite; }",
         "@keyframes ruidus { 0%,100% { opacity: .55 } 50% { opacity: 1 } }",
         ".ruidus { animation: ruidus 4s ease-in-out infinite; }",
-        "@keyframes nevoa { from { transform: translateX(0) } to { transform: translateX(-120px) } }",
-        ".nevoa { animation: nevoa 14s linear infinite alternate; }",
+        "@keyframes runas { to { stroke-dashoffset: -120 } }",
+        ".runas { animation: runas 30s linear infinite; }",
     ]
-    c = [estrelinhas(w, h, 34, 7, base=200)]
+    c = [estrelinhas(w, h, 26, 7, base=230)]
 
     # as duas luas de Exandria: Catha (crescente) e a pequena e vermelha Ruidus
-    c.append(f'<defs><mask id="crescente"><rect width="{w}" height="{h}" fill="#fff"/><circle cx="630" cy="40" r="19" fill="#000"/></mask></defs>'
-             f'<circle cx="622" cy="46" r="40" fill="url(#brilhoTeal)"/>'
-             f'<circle cx="622" cy="46" r="20" fill="#dff7f1" mask="url(#crescente)"/>'
-             f'<circle class="ruidus" cx="248" cy="38" r="9" fill="#ff5a5a" opacity=".25"/>'
-             f'<circle class="ruidus" cx="248" cy="38" r="4.5" fill="#c9424b"/>')
+    c.append(f'<defs><mask id="crescente"><rect width="{w}" height="{h}" fill="#fff"/><circle cx="798" cy="48" r="15" fill="#000"/></mask></defs>'
+             f'<circle cx="792" cy="54" r="34" fill="url(#brilhoTeal)"/>'
+             f'<circle cx="792" cy="54" r="16" fill="#e4f6f0" mask="url(#crescente)"/>'
+             f'<circle class="ruidus" cx="512" cy="44" r="8" fill="#ff5a5a" opacity=".22"/>'
+             f'<circle class="ruidus" cx="512" cy="44" r="3.8" fill="#c9424b"/>')
 
-    c.append(cidade(w, h - 2))
-    c.append(f'<defs><linearGradient id="bruma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TEAL}" stop-opacity="0"/>'
-             f'<stop offset="1" stop-color="{TEAL}" stop-opacity=".22"/></linearGradient>'
-             f'<clipPath id="moldura"><rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="13"/></clipPath></defs>'
-             f'<g clip-path="url(#moldura)"><rect class="nevoa" x="0" y="{h - 70}" width="{w + 120}" height="70" fill="url(#bruma)"/></g>')
+    # coluna de texto à esquerda
+    x0 = 52
+    c.append(f'<text x="{x0}" y="90" font-size="11" font-weight="700" letter-spacing="3.4" fill="{DOURADO}">CIÊNCIA DA COMPUTAÇÃO · UNIFAL-MG</text>')
+    c.append(f'<text class="serifa" x="{x0 - 2}" y="136" font-size="38" font-weight="700" fill="{TEXTO}" letter-spacing=".3">{esc(NOME)}</text>')
+    c.append(f'<defs><linearGradient id="fileteEsq" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{DOURADO}"/>'
+             f'<stop offset="1" stop-color="{DOURADO}" stop-opacity="0"/></linearGradient></defs>'
+             f'<path d="M{x0} 155 l4.2 -4.2 l4.2 4.2 l-4.2 4.2 Z" fill="none" stroke="{DOURADO}" stroke-width="1.1"/>'
+             f'<rect x="{x0 + 13}" y="154.5" width="290" height="1" fill="url(#fileteEsq)"/>')
 
-    # nome e subtítulo digitando, centralizados
-    c.append(f'<text class="serifa" x="{w / 2}" y="104" text-anchor="middle" font-size="40" font-weight="700" fill="{TEXTO}" letter-spacing=".5">{esc(NOME)}</text>')
-    c.append(f'<rect x="{w / 2 - 150}" y="118" width="300" height="3" rx="1.5" fill="url(#arcano)"/>')
-    c.append(faisca(w / 2 - 162, 119.5, 6, LAVANDA) + faisca(w / 2 + 162, 119.5, 6, TEAL, 1.3))
+    # frases digitando (a primeira já aparece inteira onde não há animação)
+    xt = x0 + 18
+    c.append(f'<text x="{x0}" y="192" font-size="17" class="mono" fill="{DOURADO}">›</text>')
     for i, frase in enumerate(frases):
         ini = i * fatia / ciclo * 100
         fim = (i + 1) * fatia / ciclo * 100
         dig = ini + (fatia * 0.45) / ciclo * 100
-        larg = len(frase) * 11 + 4
-        x_ini = w / 2 - larg / 2
+        larg = len(frase) * 9.4 + 6
         estilo.append(
             f"@keyframes digita{i} {{ 0%,{ini:.2f}% {{ width: 0 }} {dig:.2f}%,{fim - 1.5:.2f}% {{ width: {larg:.0f}px }} {fim:.2f}%,100% {{ width: 0 }} }}"
         )
         estilo.append(f".clip{i} {{ animation: digita{i} {ciclo}s steps({len(frase)}) infinite; }}")
         c.append(
-            f'<clipPath id="c{i}"><rect class="clip{i}" x="{x_ini:.0f}" y="136" height="34" width="0"/></clipPath>'
-            f'<text clip-path="url(#c{i})" x="{x_ini + 2:.0f}" y="160" font-size="20" class="mono" fill="{TEXTO_2}">{esc(frase)}</text>'
+            f'<clipPath id="c{i}"><rect class="clip{i}" x="{xt}" y="174" height="26" width="{larg if i == 0 else 0:.0f}"/></clipPath>'
+            f'<text clip-path="url(#c{i})" x="{xt}" y="192" font-size="17" class="mono" fill="{TEXTO_2}">{esc(frase)}</text>'
         )
-    c.append(f'<text class="cursor serifa" x="{w / 2}" y="196" text-anchor="middle" font-size="14" font-style="italic" fill="{LAVANDA}">'
-             f'✦ já é quinta-feira? ✦</text>')
 
-    # mini Essek flutuando à esquerda, mini Caleb à direita
-    c.append(personagem(mini_essek(), 112, 92, 0.92, 0, LAVANDA, 116))
-    c.append(personagem(mini_caleb(), 732, 104, 0.92, 1.4, FOGO, 104))
-    for k, (fx, fy, cor) in enumerate([(52, 70, LAVANDA), (178, 168, TEAL), (790, 56, OURO), (668, 176, FOGO), (186, 54, "#ffffff")]):
-        c.append(faisca(fx, fy, 4 + k % 2 * 2, cor, k * 0.7))
+    # etiquetas
+    etiquetas = [("Front-end", TEAL), ("Game dev", FOGO), ("RPG de mesa", LAVANDA), ("Gatinhos", ROSA)]
+    ex = x0
+    for nome, cor in etiquetas:
+        larg = len(nome) * 6.9 + 30
+        c.append(f'<g><rect x="{ex}" y="218" width="{larg:.0f}" height="24" rx="12" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.2"/>'
+                 f'<circle cx="{ex + 13}" cy="230" r="3.2" fill="{cor}"/>'
+                 f'<text x="{ex + 22}" y="234.2" font-size="11.5" font-weight="600" fill="{TEXTO_2}">{esc(nome)}</text></g>')
+        ex += larg + 8
+
+    # o palco: círculo arcano em perspectiva, com o grupo em cima
+    pc, py = 678, 252
+    c.append(f'<ellipse cx="{pc}" cy="{py}" rx="160" ry="22" fill="url(#brilhoLavanda)" opacity=".55"/>'
+             f'<ellipse cx="{pc}" cy="{py}" rx="148" ry="17" fill="none" stroke="{DOURADO}" stroke-opacity=".45" stroke-width="1"/>'
+             f'<ellipse class="runas" cx="{pc}" cy="{py}" rx="132" ry="14" fill="none" stroke="{LAVANDA}" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 6 10 6"/>'
+             f'<ellipse cx="{pc}" cy="{py}" rx="112" ry="11" fill="none" stroke="{DOURADO}" stroke-opacity=".3" stroke-width="1"/>')
+    c.append(personagem(mini_essek(), 580, 160, 1.12, 0, None))
+    c.append(personagem(mini_caleb(), 680, 182, 1.12, 1.1, None))
+    c.append(personagem(mini_jester(), 772, 182, 1.12, 2.0, None))
+    c.append(f'<g transform="translate(729,238) scale(.7)">{gata("banner")}</g>')
+    c.append(f'<text class="serifa" x="{pc}" y="{h - 18}" text-anchor="middle" font-size="11.5" font-style="italic" fill="{DOURADO}" opacity=".8">já é quinta-feira?</text>')
+    for k, (fx, fy, cor) in enumerate([(500, 100, LAVANDA), (630, 62, OURO), (730, 100, TEAL), (712, 34, ROSA), (488, 214, "#ffffff")]):
+        c.append(faisca(fx, fy, 3.5 + k % 2 * 2, cor, k * 0.7))
 
     return moldura(w, h, "\n".join(c), "\n  ".join(estilo))
 
@@ -546,16 +663,17 @@ def gerar_mochila(d):
         "@keyframes aura { 0%,100% { opacity: .5 } 50% { opacity: 1 } }",
         ".aura { animation: aura 3s ease-in-out infinite; }",
         "@keyframes surge { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }",
-        ".surge { opacity: 0; animation: surge .6s ease-out forwards; }",
+        # sem opacity:0 aqui: onde a animação não roda, tudo continua visível
+        ".surge { animation: surge .6s ease-out backwards; }",
         "@keyframes reflexo { 0%,55% { transform: translateX(-80px) } 100% { transform: translateX(200px) } }",
         ".reflexo { animation: reflexo 4.5s ease-in-out infinite; }",
         "@keyframes brilho { 0%,100% { opacity: .55 } 50% { opacity: 1 } }",
         ".brilho { animation: brilho 2.4s ease-in-out infinite; }",
         "@keyframes enche { from { transform: scaleX(0) } to { transform: scaleX(1) } }",
-        ".progresso { transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: enche 1.4s cubic-bezier(.2,.8,.2,1) .8s forwards; }",
+        ".progresso { transform-box: fill-box; transform-origin: left; animation: enche 1.4s cubic-bezier(.2,.8,.2,1) .8s backwards; }",
     ]
     c = [estrelinhas(w, h, 14, 41)]
-    c.append(f'<text x="28" y="40" font-size="12" font-weight="700" letter-spacing="4" fill="{LAVANDA}" class="brilho">BOLSA DE COMPONENTES</text>')
+    c.append(f'<text x="28" y="40" font-size="11" font-weight="700" letter-spacing="3.4" fill="{DOURADO}">BOLSA DE COMPONENTES</text>')
     c.append(f'<text x="28" y="64" font-size="14" fill="{TEXTO_2}">Tudo o que juntei em '
              f'<tspan fill="{TEXTO}" font-weight="700">{plural(total, "contribuição", "contribuições")}</tspan> no último ano</text>')
 
@@ -569,7 +687,7 @@ def gerar_mochila(d):
         nivel = 0.25 + 0.6 * (pct / maior)  # o mais usado fica quase cheio
         cor = d["cores"].get(nome, ROXO)
         c.append(f'<g class="surge" style="animation-delay: {0.1 + i * 0.12:.2f}s">'
-                 f'<rect x="{x}" y="82" width="100" height="134" rx="12" fill="{FUNDO_1}" stroke="{BORDA}" stroke-width="2"/>'
+                 f'<rect x="{x}" y="82" width="100" height="134" rx="12" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.4"/>'
                  f'<text x="{x + 90}" y="100" text-anchor="end" font-size="11" font-weight="700" fill="{TEXTO_2}">{pct * 100:.0f}%</text>'
                  f'{pocao(i, x + 50, 92, cor, nivel)}'
                  f'<text x="{x + 50}" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="{TEXTO}">{esc(nome)}</text></g>')
@@ -583,7 +701,7 @@ def gerar_mochila(d):
         (icone_beacon, "Fragmentos de dunamis (PRs e issues)", d["prs_issues"]),
         (icone_estrela, "Renome (estrelas e seguidores)", fama),
     ]
-    c.append(f'<g class="surge" style="animation-delay: .55s"><rect x="480" y="82" width="332" height="134" rx="12" fill="{FUNDO_1}" stroke="{BORDA}" stroke-width="2"/>')
+    c.append(f'<g class="surge" style="animation-delay: .55s"><rect x="480" y="82" width="332" height="134" rx="12" fill="{CARTAO}" stroke="{BORDA}" stroke-width="1.4"/>')
     for k, (icone, rotulo, valor) in enumerate(recursos):
         y = 100 + k * 32
         c.append(icone(504, y + 2))
@@ -594,8 +712,8 @@ def gerar_mochila(d):
     c.append("</g>")
 
     # a Jester empoleirada em cima da bolsa, acenando com o pirulito
-    c.append(f'<g class="surge" style="animation-delay: .9s">{personagem(mini_jester(), 714, 30, 0.6, 0.6, None)}</g>')
-    for k, (fx, fy) in enumerate([(664, 30), (768, 20), (676, 68)]):
+    c.append(f'<g class="surge" style="animation-delay: .9s">{personagem(mini_jester(), 744, 42, 0.6, 0.6, None)}</g>')
+    for k, (fx, fy) in enumerate([(690, 34), (800, 30), (700, 68)]):
         c.append(faisca(fx, fy, 3.5 + k % 2 * 1.5, ROSA, k * 0.8))
 
     # conquistas (desbloqueiam com os números reais)
@@ -608,7 +726,7 @@ def gerar_mochila(d):
         ("Dunamancia", "100 contribuições", total, 100),
     ]
     feitas = sum(1 for *_, v, meta in conquistas if v >= meta)
-    c.append(f'<text x="28" y="246" font-size="12" font-weight="800" letter-spacing="3" fill="{LAVANDA}">CONQUISTAS</text>'
+    c.append(f'<text x="28" y="246" font-size="11" font-weight="700" letter-spacing="3.4" fill="{DOURADO}">CONQUISTAS</text>'
              f'<text x="150" y="246" font-size="12" fill="{TEXTO_2}">{feitas} de {len(conquistas)} desbloqueadas</text>')
     c.append(f'<defs><linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/>'
              f'<stop offset=".5" stop-color="{OURO}"/><stop offset="1" stop-color="#c98a1c"/></linearGradient></defs>')
@@ -623,7 +741,7 @@ def gerar_mochila(d):
             reflexo = (f'<defs><clipPath id="cq{i}"><rect x="{x}" y="{y}" width="123" height="66" rx="10"/></clipPath></defs>'
                        f'<g clip-path="url(#cq{i})"><g class="reflexo" style="animation-delay: {i * 0.7:.1f}s">'
                        f'<rect x="{x}" y="{y - 10}" width="26" height="90" fill="#fff" fill-opacity=".09" transform="skewX(-20)"/></g></g>')
-            borda = OURO
+            borda = DOURADO
         else:
             medalha = (f'<circle cx="{x + 22}" cy="{y + 32}" r="14" fill="{BORDA}"/>'
                        f'<rect x="{x + 16}" y="{y + 31}" width="12" height="9" rx="2" fill="{TEXTO_2}"/>'
@@ -635,7 +753,7 @@ def gerar_mochila(d):
             reflexo = ""
             borda = BORDA
         c.append(f'<g class="surge" style="animation-delay: {atraso:.2f}s">'
-                 f'<rect x="{x}" y="{y}" width="123" height="66" rx="10" fill="{FUNDO_1}" stroke="{borda}" stroke-opacity="{1 if ok else .9}" stroke-width="{1.6 if ok else 2}"/>'
+                 f'<rect x="{x}" y="{y}" width="123" height="66" rx="10" fill="{CARTAO}" stroke="{borda}" stroke-opacity="{1 if ok else .9}" stroke-width="{1.4 if ok else 1.4}"/>'
                  f'{reflexo}{medalha}'
                  f'<text x="{x + 44}" y="{y + 25}" font-size="12" font-weight="800" fill="{TEXTO if ok else TEXTO_2}">{esc(titulo)}</text>'
                  f'<text x="{x + 44}" y="{y + 39}" font-size="9.5" fill="{TEXTO_2}">{esc(requisito)}</text>'
@@ -670,7 +788,7 @@ def gerar_jornada(d):
             f"88% {{ fill: {cor} }} 94%,100% {{ fill: {apagado} }} }}"
         )
         estilo.append(f".n_{nivel} {{ animation: acende_{nivel} {T}s linear infinite backwards; "
-                      f"transform-box: fill-box; transform-origin: center; fill: {apagado}; }}")
+                      f"transform-box: fill-box; transform-origin: center; fill: {cor}; }}")
 
     # o Caleb vai na frente; a faísca sai da mão dele e cai em cima da coluna que vai acender
     esc_c, esc_e = 0.58, 0.5
@@ -685,7 +803,8 @@ def gerar_jornada(d):
     estilo += [
         f"@keyframes anda {{ 0% {{ transform: translateX(0) }} {viagem * 100:.0f}% {{ transform: translateX({distancia}px) }} 100% {{ transform: translateX({distancia}px) }} }}",
         f"@keyframes aparece {{ 0% {{ opacity: 0 }} 2% {{ opacity: 1 }} {viagem * 100 - 1:.0f}% {{ opacity: 1 }} {viagem * 100 + 3:.0f}%,100% {{ opacity: 0 }} }}",
-        f".bando {{ animation: anda {T}s linear infinite, aparece {T}s linear infinite; }}",
+        # sem animação, a dupla aparece parada no meio do caminho (e não cortada na borda)
+        f".bando {{ transform: translateX({distancia * .45:.0f}px); animation: anda {T}s linear infinite, aparece {T}s linear infinite; }}",
         f"@keyframes cai {{ 0% {{ transform: translate(0,0) scale(1); opacity: 0 }} 10% {{ opacity: 1 }} "
         f"100% {{ transform: translate({queda_x}px,{queda_y:.0f}px) scale(.35); opacity: 0 }} }}",
         ".brasa { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cai .7s ease-in infinite; }",
@@ -697,7 +816,7 @@ def gerar_jornada(d):
 
     c = [estrelinhas(w, h, 12, 17)]
     total = d["total"]
-    c.append(f'<text x="28" y="36" font-size="12" font-weight="800" letter-spacing="3" fill="{LAVANDA}">ENTRE O IMPÉRIO E A DINASTIA</text>')
+    c.append(f'<text x="28" y="36" font-size="11" font-weight="700" letter-spacing="3.4" fill="{DOURADO}">ENTRE O IMPÉRIO E A DINASTIA</text>')
     c.append(f'<text x="28" y="58" font-size="14" fill="{TEXTO_2}"><tspan fill="{TEXTO}" font-weight="700">{plural(total, "contribuição", "contribuições")}</tspan> '
              f'no último ano · cada dia de código acende com uma faísca de magia</text>')
 
@@ -707,6 +826,9 @@ def gerar_jornada(d):
              f'<stop offset="1" stop-color="{LAVANDA}" stop-opacity="0"/></linearGradient></defs>'
              f'<polygon class="facho" points="{bx - 6},{by + 10} {bx + 6},{by + 10} {bx + 22},{y0 + 7 * passo} {x0 + (n - 9) * passo},{y0 + 7 * passo}" fill="url(#luz)"/>')
     c.append(beacon(bx, by, 13))
+    # a minha gata espera sentada no fim do caminho, olhando o Beacon
+    c.append(f'<ellipse cx="764" cy="{y0 - 3}" rx="16" ry="2.6" fill="#000" opacity=".35"/>'
+             f'<g transform="translate(764,{y0 - 29}) scale(.62)">{gata("jornada")}</g>')
 
     for i, semana in enumerate(semanas):
         atraso = viagem * T * i / max(1, n - 1)
