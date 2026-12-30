@@ -479,6 +479,7 @@
 <rect class="n_NONE" style="animation-delay: 16.20s" x="777" y="160" width="11" height="11" rx="2.5"/>
 <rect class="n_NONE" style="animation-delay: 16.20s" x="777" y="174" width="11" height="11" rx="2.5"/>
 <rect class="n_NONE" style="animation-delay: 16.20s" x="777" y="188" width="11" height="11" rx="2.5"/>
+<rect class="n_NONE" style="animation-delay: 16.20s" x="777" y="202" width="11" height="11" rx="2.5"/>
 <g class="bando"><rect class="rastro" x="-52.4" y="112.6" width="3" height="3" rx="1" fill="#b9a0ff" style="animation-delay: 0.00s"/><rect class="rastro" x="-46.4" y="117.6" width="3" height="3" rx="1" fill="#ffffff" style="animation-delay: 0.35s"/><rect class="rastro" x="-52.4" y="122.6" width="3" height="3" rx="1" fill="#7fd6c8" style="animation-delay: 0.70s"/><rect class="rastro" x="-46.4" y="112.6" width="3" height="3" rx="1" fill="#b9a0ff" style="animation-delay: 1.05s"/><g transform="translate(-42.4,82.6) scale(0.5)"><g class="flutua" style="animation-delay: -0.90s"><g transform="translate(0,12)">
   <circle r="54" fill="url(#brilhoLavanda)" class="pulsa"/>
   <circle r="42" fill="none" stroke="#b9a0ff" stroke-opacity=".4" stroke-width="1.4" stroke-dasharray="2 5"><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="-360 0 0" dur="40s" repeatCount="indefinite"/></circle>
